@@ -7,3 +7,6 @@
 [submodule "libDaisy"]
 	path = libDaisy
 	url = https://github.com/electro-smith/libDaisy.git
+[submodule "simulation/rtaudio"]
+	path = simulation/rtaudio
+	url = https://github.com/thestk/rtaudio.git

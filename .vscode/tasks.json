@@ -100,6 +100,38 @@
         "$gcc"
       ],
       "type": "shell"
+    },
+    {
+      "label": "simulation",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "osx": {
+        "command": "bash",
+        "args": [
+          "simulation/run_mac.sh"
+        ]
+      },
+      "linux": {
+        "command": "bash",
+        "args": [
+          "simulation/run_mac.sh"
+        ]
+      },
+      "windows": {
+        "command": "simulation\\run_win.bat"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      },
+      "problemMatcher": [
+        "$gcc",
+        "$msCompile"
+      ]
     }
   ],
   "version": "2.0.0"
