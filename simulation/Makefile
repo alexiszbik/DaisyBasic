@@ -18,11 +18,20 @@ VPATH := . $(dir $(DAISYSP_SRCS))
 CXX      ?= c++
 CXXFLAGS := -std=c++17 -O3 -Wall -I$(REPO_ROOT) -Irtaudio $(foreach m,$(DAISYSP_MODULES),-I$(DAISYSP_ROOT)/$(m)) -I$(DAISYSP_ROOT)
 
+# mingw32-make uses sh.exe when it is on PATH, otherwise cmd.exe.
+# cmd's mkdir returns 1 if the directory already exists, which breaks `make -j`.
 ifeq ($(OS),Windows_NT)
   TARGET      := $(BUILD_DIR)/daisybasic_sim.exe
   RTAUDIO_DEF := -D__WINDOWS_WASAPI__
   LDLIBS      := -lwinmm -lole32 -lksuser -lmfplat -lmfuuid -lwmcodecdspuuid
-  MKDIR_P     := mkdir
+  WIN_SHELL   := $(notdir $(subst \,/,$(SHELL)))
+  ifneq (,$(filter sh sh.exe bash bash.exe,$(WIN_SHELL)))
+    MKDIR_P = mkdir -p $(1)
+    RM_RF   = rm -rf $(1)
+  else
+    MKDIR_P = if not exist "$(subst /,\,$(1))" mkdir "$(subst /,\,$(1))"
+    RM_RF   = if exist "$(subst /,\,$(1))" rmdir /s /q "$(subst /,\,$(1))"
+  endif
 else
   UNAME_S := $(shell uname -s 2>/dev/null)
   ifeq ($(UNAME_S),Darwin)
@@ -34,7 +43,8 @@ else
     RTAUDIO_DEF := -D__LINUX_ALSA__
     LDLIBS      := -lasound -lpthread
   endif
-  MKDIR_P := mkdir -p
+  MKDIR_P = mkdir -p $(1)
+  RM_RF   = rm -rf $(1)
 endif
 
 RTAUDIO_OBJ := $(OBJ_DIR)/RtAudio.o
@@ -47,29 +57,26 @@ OBJS := $(MAIN_OBJ) $(DSP_OBJ) $(RTAUDIO_OBJ) $(DAISYSP_OBJS)
 
 all: $(TARGET)
 
+# Created once. Order-only so a later timestamp on the directory does not rebuild objects.
+# Parent first: cmd mkdir does not always create intermediate directories.
+$(OBJ_DIR):
+	$(call MKDIR_P,$(BUILD_DIR))
+	$(call MKDIR_P,$(OBJ_DIR))
+
 $(TARGET): $(OBJS)
-	@$(MKDIR_P) $(BUILD_DIR)
 	$(CXX) $(OBJS) -o $@ $(LDLIBS)
 
-$(OBJ_DIR)/%.o: %.cpp
-	@$(MKDIR_P) $(OBJ_DIR)
+$(OBJ_DIR)/%.o: %.cpp | $(OBJ_DIR)
 	$(CXX) $(CXXFLAGS) $(RTAUDIO_DEF) -c $< -o $@
 
-$(DSP_OBJ): $(REPO_ROOT)/DSP.cpp
-	@$(MKDIR_P) $(OBJ_DIR)
+$(DSP_OBJ): $(REPO_ROOT)/DSP.cpp | $(OBJ_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-$(RTAUDIO_OBJ): $(RTAUDIO_SRC)
-	@$(MKDIR_P) $(OBJ_DIR)
+$(RTAUDIO_OBJ): $(RTAUDIO_SRC) | $(OBJ_DIR)
 	$(CXX) $(CXXFLAGS) $(RTAUDIO_DEF) -c $< -o $@
 
 run: $(TARGET)
 	./$(TARGET)
 
-ifeq ($(OS),Windows_NT)
 clean:
-	-if exist $(BUILD_DIR) rmdir /s /q $(BUILD_DIR)
-else
-clean:
-	rm -rf $(BUILD_DIR)
-endif
+	$(call RM_RF,$(BUILD_DIR))
