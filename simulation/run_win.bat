@@ -2,6 +2,9 @@
 setlocal EnableExtensions
 
 set "SCRIPT_DIR=%~dp0"
+set "BUILD_DIR=%SCRIPT_DIR%build"
+set "EXE=%BUILD_DIR%\daisybasic_sim.exe"
+
 cd /d "%SCRIPT_DIR%"
 
 if not exist "rtaudio\RtAudio.cpp" (
@@ -10,14 +13,16 @@ if not exist "rtaudio\RtAudio.cpp" (
   exit /b 1
 )
 
-where mingw32-make >nul 2>&1 && set "MAKE=mingw32-make" || set "MAKE=make"
-%MAKE% -j
+cmake --preset sim-release
 if errorlevel 1 exit /b 1
 
-if exist "build\daisybasic_sim.exe" (
-  "build\daisybasic_sim.exe"
+cmake --build "%BUILD_DIR%" --config Release
+if errorlevel 1 exit /b 1
+
+if exist "%EXE%" (
+  "%EXE%"
 ) else (
-  echo Build failed: build\daisybasic_sim.exe not found.
+  echo Build failed: %EXE% not found.
   exit /b 1
 )
 

@@ -1,0 +1,39 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "sim-release",
+      "displayName": "Simulation (Release)",
+      "description": "Desktop DaisyBasic audio simulation",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "sim-debug",
+      "displayName": "Simulation (Debug)",
+      "binaryDir": "${sourceDir}/build-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "sim-release",
+      "displayName": "Build simulation (Release)",
+      "configurePreset": "sim-release"
+    },
+    {
+      "name": "sim-debug",
+      "displayName": "Build simulation (Debug)",
+      "configurePreset": "sim-debug"
+    }
+  ]
+}

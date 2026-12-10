@@ -1,0 +1,6 @@
+{
+  "cmake.sourceDirectory": "${workspaceFolder}/simulation",
+  "cmake.buildDirectory": "${workspaceFolder}/simulation/build",
+  "cmake.configureOnOpen": false,
+  "cmake.useCMakePresets": "always"
+}

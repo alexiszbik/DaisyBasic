@@ -1,4 +1,5 @@
 /build
 /simulation/build
+/simulation/build-debug
 
 .DS_Store
